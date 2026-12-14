@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp
+spec:
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      containers:
+      - name: multitool
+        image: wbitt/network-multitool:latest
+        volumeMounts:
+        - name: vol
+          mountPath: /output
+        env:
+        - name: HTTP_PORT
+          value: "8080"
+      - name: busybox
+        image: busybox
+        command: ['sh', '-c', 'while true; do echo "Hello!" >> /output/hello.txt; sleep 5; done']
+        volumeMounts:
+        - name: vol
+          mountPath: /output
+      volumes:
+      - name: vol
+        hostPath:
+          path: /var/data
